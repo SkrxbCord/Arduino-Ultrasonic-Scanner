@@ -1,0 +1,32 @@
+#include <Servo.h>
+int servo1pin = 3;
+
+Servo servo1;
+
+void setup() {
+ // put your setup code here, to run once:
+ servo1.attach(servo1pin);
+ CenterServoWrite(0, servo1);
+}
+
+void loop() {
+ // put your main code here, to run repeatedly:
+ for(int i = 0; i <= 45; i++){
+   CenterServoWrite(0 + i, servo1);
+   delay(20);
+ }
+ delay(500);
+ for(int i = 0; i <= 90; i++){
+   CenterServoWrite(45 - i, servo1);
+   delay(20);
+ }
+ delay(500);
+ for(int i = 0; i <= 45; i++){
+   CenterServoWrite(-45 + i, servo1);
+   delay(20);
+ }
+}
+
+void CenterServoWrite(int angle, Servo inputServo){
+ inputServo.write(angle + 96);
+}
