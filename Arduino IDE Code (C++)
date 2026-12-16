@@ -1,0 +1,93 @@
+#include <Servo.h>
+//pin number assignments
+int sensor5Vsupply = 2;
+int servo1pin = 3;
+int buttonPin = 4;
+int button5Vsupply = 6;
+int sensorTrigPin = 7;
+int sensorEchoPin = 8;
+int pot5Vsupply = 13;
+int potPin = A0;
+
+//miscellaneous variables
+float servo1angle = 0.0;
+int roamingAngle = 0;
+bool positiveTurning = true;
+bool button1pressed = false;
+
+Servo servo1;
+
+void setup() {
+  // put your setup code here, to run once:
+  Serial.begin(9600);
+  servo1.attach(servo1pin);
+  pinMode(potPin, INPUT);
+  pinMode(buttonPin, INPUT);
+  pinMode(sensorTrigPin, OUTPUT);
+  pinMode(sensorEchoPin, INPUT);
+  pinMode(sensor5Vsupply, OUTPUT);
+  pinMode(pot5Vsupply, OUTPUT);
+  pinMode(button5Vsupply, OUTPUT);
+  digitalWrite(sensor5Vsupply, HIGH);
+  digitalWrite(pot5Vsupply, HIGH);
+  digitalWrite(button5Vsupply, HIGH);
+  CenterServo1Write(0);
+}
+
+void loop() {
+  // put your main code here, to run repeatedly:
+  button1pressed = (digitalRead(buttonPin) == 1);
+  if (roamingAngle <= -45){ //ROAMING MODE: if + elif block to rotate the servo in the other direction if it has reached an end of its range
+    delay(250);
+    positiveTurning = true;
+  } else if (roamingAngle >= 45){
+    delay(250);
+    positiveTurning = false;
+  }
+  if (positiveTurning) { //condition to check which direction to adjust the servo's angle toward
+    roamingAngle+=2;
+  } else {
+    roamingAngle-=2;
+  }
+
+  if (!button1pressed) { //if button ISN'T pressed -> CONTROL MODE
+      updatePotServo1Angle();
+    }
+  else { //if button IS pressed -> ROAMING MODE
+    servo1angle = roamingAngle;
+  }
+  CenterServo1Write(servo1angle);
+  logSerialMonitor();
+  delay(20);
+}
+
+void CenterServo1Write(int angle) {
+/*
+SG90 servos are offset by about 6 degrees from being orthogonal for some reason,
+and 0 degrees is a central/middle angle so it corresponds to 90 on the servo angle's range (0-180),
+hence the +96
+*/
+  servo1.write(angle + 96);
+}
+void updatePotServo1Angle() {
+/*
+CONTROL MODE: reads the potentiometer and converts its current value into a corresponding angle for the servo
+*/
+  servo1angle = map(analogRead(potPin), 0, 1023, -45.0, 45.0);
+}
+float getSensorDistance() {
+  digitalWrite(sensorTrigPin, LOW);
+  delay(10);
+
+  digitalWrite(sensorTrigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(sensorTrigPin, LOW);
+
+  return 0.01715 * pulseIn(sensorEchoPin, HIGH);
+}
+
+void logSerialMonitor(){
+  Serial.print(getSensorDistance());
+  Serial.print(",");
+  Serial.println(servo1angle);
+}
