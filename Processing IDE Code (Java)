@@ -1,0 +1,33 @@
+import processing.serial.*;
+Serial port1;
+
+float distance = 0;
+float angle = 0;
+
+void setup() {
+  frameRate(100);
+  size(600, 600);
+  background(0);
+  String portName = Serial.list()[2];
+  port1 = new Serial(this, portName, 9600);
+  port1.bufferUntil('\n');
+}
+
+void draw() {
+  background(0);
+  println("distance: " + distance + " cm, angle: " + angle);
+  stroke(100, 255, 100);
+  line(300.0, 600.0, 300.0 + (float) (10 * distance * Math.cos(Math.toRadians(angle + 90))), 600.0 - (float)(10 * distance * Math.sin(Math.toRadians(angle + 90))));
+}
+
+void serialEvent(Serial port) {
+  String dataString = port.readStringUntil('\n');
+  if (dataString != null){
+    dataString = trim(dataString);
+  }
+  String[] dataArray = split(dataString, ',');
+  if(dataArray.length == 2){
+    distance = float(dataArray[0]);
+    angle = float(dataArray[1]);
+  }
+}
